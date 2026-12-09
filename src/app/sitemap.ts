@@ -6,7 +6,8 @@ import { categoriesWithInventory, institutionsWithInventory, townsWithInventory 
 import { CATEGORIES, SITE } from "@/lib/constants";
 import { townSlug } from "@/lib/utils";
 
-export const revalidate = 3600;
+// Rendered on request (not at build time) so builds never depend on database access.
+export const dynamic = "force-dynamic";
 
 /** Only URLs backed by real, live inventory are listed (no thin location pages). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

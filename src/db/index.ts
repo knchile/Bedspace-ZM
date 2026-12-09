@@ -21,10 +21,28 @@ function createPool() {
   });
 }
 
-const pool = globalForDb.pgPool ?? createPool();
-if (process.env.NODE_ENV !== "production") globalForDb.pgPool = pool;
+let instance: NodePgDatabase<typeof schema> | undefined;
 
-export const db: NodePgDatabase<typeof schema> = drizzle(pool, { schema });
+function getDb() {
+  if (!instance) {
+    const pool = globalForDb.pgPool ?? createPool();
+    globalForDb.pgPool = pool;
+    instance = drizzle(pool, { schema });
+  }
+  return instance;
+}
+
+/**
+ * Lazily connected: importing this module never needs DATABASE_URL, so `next build`
+ * succeeds without database access. The connection is created on first query.
+ */
+export const db = new Proxy({} as NodePgDatabase<typeof schema>, {
+  get(_target, prop) {
+    const real = getDb();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 export type DB = typeof db;
 export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 export { schema };
