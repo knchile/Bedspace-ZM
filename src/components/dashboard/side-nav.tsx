@@ -3,11 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Heart, MessageSquareText, CalendarCheck, CreditCard, User, Building2, ShieldCheck, Bell, Settings,
-  Users, Flag, GraduationCap, FileBarChart, ScrollText, Wallet, Plus,
+  Users, Flag, GraduationCap, FileBarChart, ScrollText, Wallet, Plus, ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { LayoutDashboard, Heart, MessageSquareText, CalendarCheck, CreditCard, User, Building2, ShieldCheck, Bell, Settings, Users, Flag, GraduationCap, FileBarChart, ScrollText, Wallet, Plus };
+const ICONS = { LayoutDashboard, Heart, MessageSquareText, CalendarCheck, CreditCard, User, Building2, ShieldCheck, Bell, Settings, Users, Flag, GraduationCap, FileBarChart, ScrollText, Wallet, Plus, ShieldAlert };
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; exact?: boolean };
 
 export function SideNav({ items, title }: { items: NavItem[]; title: string }) {

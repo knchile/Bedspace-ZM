@@ -10,6 +10,7 @@ import { rateLimit } from "../rate-limit";
 import { clientIp } from "../request";
 import { assertRole, dashboardPath } from "../session";
 import { notify } from "../notifications";
+import { checkSignupSpike } from "../spam";
 
 function safeCallback(url: unknown) {
   const s = typeof url === "string" ? url : "";
@@ -51,6 +52,9 @@ export async function registerAction(_: ActionState, fd: FormData): Promise<Acti
       tx,
     );
   });
+
+  // Best-effort: a failure here must never block the new user's sign-up.
+  await checkSignupSpike().catch((err) => console.error("signup spike check failed", err));
 
   try {
     await signIn("credentials", { email, password: d.password, redirect: false });

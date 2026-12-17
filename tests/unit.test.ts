@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { generalSettingsSchema, propertySchema, registerSchema } from "@/lib/validation";
 import { normalizeZambianPhone, slugify, formatKwacha } from "@/lib/utils";
 import { normaliseProviderState } from "@/server/payments/types";
+import { accountSpamReasons, isSpamMessage, isValidZambianPhone } from "@/lib/spam";
 
 const baseProperty = {
   title: "Self-contained room near UNZA",
@@ -52,5 +53,34 @@ describe("payment state normalisation", () => {
     // Anything unrecognised must never be treated as paid
     expect(normaliseProviderState("ok")).toBe("unknown");
     expect(normaliseProviderState(undefined)).toBe("unknown");
+  });
+});
+
+describe("spam rules", () => {
+  const ok = { name: "Mwila Banda", phone: "260971234567" };
+  it("passes a normal Zambian account", () => {
+    expect(accountSpamReasons(ok)).toEqual([]);
+    expect(accountSpamReasons({ name: "J.Ruth Phiri", phone: "+260961234567" })).toEqual([]);
+  });
+  it("flags every text pattern in the name", () => {
+    for (const name of ["Visit http://x", "www.win.com", "* * * WIN * * *", "cash.ru", "go to index.php", "Earn $3000 today", "mining7 bot", "Black3000"]) {
+      expect(accountSpamReasons({ ...ok, name }).length, name).toBeGreaterThan(0);
+    }
+  });
+  it("flags long names and emoji", () => {
+    expect(accountSpamReasons({ ...ok, name: "a".repeat(61) })).toContain("Name longer than 60 characters");
+    expect(accountSpamReasons({ ...ok, name: "a".repeat(60) })).toEqual([]);
+    expect(accountSpamReasons({ ...ok, name: "Free money 💰" })).toContain("Name contains emoji");
+  });
+  it("flags phones that are not valid +260 mobiles", () => {
+    expect(isValidZambianPhone("260971234567")).toBe(true);
+    expect(isValidZambianPhone("+260771234567")).toBe(true);
+    expect(isValidZambianPhone("260211123456")).toBe(false);
+    expect(isValidZambianPhone("79161234567")).toBe(false);
+    expect(isValidZambianPhone(null)).toBe(false);
+  });
+  it("matches spam notification text but not normal system messages", () => {
+    expect(isSpamMessage("Hello", "Claim $3000 at www.x.ru")).toBe(true);
+    expect(isSpamMessage("You're verified ✅", "Your listings now show the Verified landlord badge.")).toBe(false);
   });
 });
