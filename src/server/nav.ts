@@ -52,6 +52,7 @@ export async function adminNav(): Promise<NavItem[]> {
     { href: "/admin/properties", label: "Listings", icon: "Building2", badge: p?.n },
     { href: "/admin/reports", label: "Reports", icon: "Flag", badge: r?.n },
     { href: "/admin/users", label: "Users", icon: "Users" },
+    { href: "/admin/spam", label: "Spam cleanup", icon: "ShieldAlert" },
     { href: "/admin/bookings", label: "Bookings & enquiries", icon: "CalendarCheck" },
     { href: "/admin/payments", label: "Payments", icon: "Wallet" },
     { href: "/admin/institutions", label: "Institutions", icon: "GraduationCap" },
